@@ -1,0 +1,773 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "GenTravel Backend API",
+    "description": "Bun + ElysiaJS API with Better Auth, Prisma, PostgreSQL, and tenant-aware organization routes.\n\nAutenticacao do frontend: use Better Auth com email/password.\n\nO login em POST /api/v1/auth/sign-in/email emite cookie HTTP-only automaticamente.\n\nNo frontend, envie chamadas autenticadas com fetch(url, { credentials: \"include\" }) ou cliente Better Auth equivalente.\n\nPara rotas multi-tenant, envie tambem o header x-organization-id com a organizacao ativa.",
+    "version": "1.0.50"
+  },
+  "tags": [
+    {
+      "name": "Health",
+      "description": "Service and dependency checks"
+    },
+    {
+      "name": "Auth",
+      "description": "Better Auth endpoints. Frontend auth is cookie-based and requires credentials: include."
+    },
+    {
+      "name": "Users",
+      "description": "Authenticated user endpoints"
+    },
+    {
+      "name": "Organizations",
+      "description": "Multi-tenant organization and membership endpoints"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "gentravel.session_token",
+        "description": "Cookie HTTP-only emitted by Better Auth after login. Browser clients should not read this cookie directly; call APIs with credentials: \"include\"."
+      },
+      "tenantHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-organization-id",
+        "description": "Tenant organization id used by tenant-scoped routes."
+      }
+    },
+    "schemas": {}
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Healthcheck",
+        "description": "Returns service status and validates database connectivity.",
+        "operationId": "getApiV1Health"
+      }
+    },
+    "/api/v1/auth/session": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Get current session",
+        "description": "Returns the authenticated user and active organization from the Better Auth session. Frontend requests must include cookies with credentials: \"include\".",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "operationId": "getApiV1AuthSession"
+      }
+    },
+    "/api/v1/auth/refresh-session": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Refresh session",
+        "description": "Validates and refreshes the current Better Auth session when possible. Frontend requests must include cookies with credentials: \"include\".",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "operationId": "postApiV1AuthRefresh-session"
+      }
+    },
+    "/api/v1/organizations/": {
+      "get": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "List user organizations",
+        "description": "Lists organizations the authenticated user belongs to, including the membership role. Frontend requests must include cookies with credentials: \"include\".",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "operationId": "getApiV1Organizations"
+      },
+      "post": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Create organization",
+        "description": "Creates an organization through Better Auth and assigns the creator as owner. Frontend requests must include cookies with credentials: \"include\".",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "slug": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80,
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "logo": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  }
+                },
+                "required": [
+                  "name",
+                  "slug"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "slug": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80,
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "logo": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  }
+                },
+                "required": [
+                  "name",
+                  "slug"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "slug": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80,
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "logo": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  }
+                },
+                "required": [
+                  "name",
+                  "slug"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "operationId": "postApiV1Organizations"
+      }
+    },
+    "/api/v1/organizations/invite": {
+      "post": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Invite member",
+        "description": "Invites a member to the resolved or provided organization. Requires the Better Auth session cookie and x-organization-id when organizationId is not in the body. Frontend requests must include credentials: \"include\".",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "tenantHeader": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "role": {
+                    "default": "member",
+                    "type": "string",
+                    "enum": [
+                      "owner",
+                      "admin",
+                      "member",
+                      "OWNER",
+                      "ADMIN",
+                      "MEMBER"
+                    ]
+                  },
+                  "organizationId": {
+                    "type": "string"
+                  },
+                  "resend": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "email",
+                  "role"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "role": {
+                    "default": "member",
+                    "type": "string",
+                    "enum": [
+                      "owner",
+                      "admin",
+                      "member",
+                      "OWNER",
+                      "ADMIN",
+                      "MEMBER"
+                    ]
+                  },
+                  "organizationId": {
+                    "type": "string"
+                  },
+                  "resend": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "email",
+                  "role"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "role": {
+                    "default": "member",
+                    "type": "string",
+                    "enum": [
+                      "owner",
+                      "admin",
+                      "member",
+                      "OWNER",
+                      "ADMIN",
+                      "MEMBER"
+                    ]
+                  },
+                  "organizationId": {
+                    "type": "string"
+                  },
+                  "resend": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "email",
+                  "role"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "operationId": "postApiV1OrganizationsInvite"
+      }
+    },
+    "/api/v1/organizations/remove-member": {
+      "post": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Remove member",
+        "description": "Removes a member by member id or email from the resolved or provided organization. Requires the Better Auth session cookie and x-organization-id when organizationId is not in the body. Frontend requests must include credentials: \"include\".",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "tenantHeader": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "memberIdOrEmail": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "organizationId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "memberIdOrEmail"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "memberIdOrEmail": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "organizationId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "memberIdOrEmail"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "memberIdOrEmail": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "organizationId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "memberIdOrEmail"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "operationId": "postApiV1OrganizationsRemove-member"
+      }
+    },
+    "/api/v1/organizations/switch": {
+      "post": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Switch active organization",
+        "description": "Sets the active organization in the Better Auth session for subsequent tenant-aware calls. Frontend requests must include cookies with credentials: \"include\".",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "organizationId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "organizationId"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "organizationId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "organizationId"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "organizationId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "organizationId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "operationId": "postApiV1OrganizationsSwitch"
+      }
+    },
+    "/api/v1/users/me": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Get current user",
+        "description": "Returns the authenticated user and resolved tenant context. Frontend requests must include cookies with credentials: \"include\"; send x-organization-id when a tenant is active.",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "tenantHeader": []
+          }
+        ],
+        "operationId": "getApiV1UsersMe"
+      }
+    },
+    "/api/v1/auth/sign-up/email": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Register with email and password",
+        "description": "Creates a Better Auth user. Browser clients should call this endpoint with credentials: \"include\" so any session cookie returned by Better Auth is stored by the browser.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "Jane Doe"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "jane@example.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 12,
+                    "example": "StrongPass123!"
+                  },
+                  "image": {
+                    "type": "string",
+                    "format": "uri",
+                    "nullable": true
+                  },
+                  "callbackURL": {
+                    "type": "string",
+                    "format": "uri",
+                    "nullable": true
+                  },
+                  "rememberMe": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "avatar": {
+                    "type": "string",
+                    "format": "uri",
+                    "nullable": true,
+                    "description": "Optional custom user field configured in Better Auth."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User registered. Better Auth may also set session cookies."
+          },
+          "400": {
+            "description": "Invalid request."
+          },
+          "422": {
+            "description": "Validation failed."
+          }
+        }
+      }
+    },
+    "/api/v1/auth/sign-in/email": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Login with email and password",
+        "description": "Authenticates with Better Auth and sets the HTTP-only session cookie. Frontend usage: fetch(\"/api/v1/auth/sign-in/email\", { method: \"POST\", credentials: \"include\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify({ email, password }) }).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "jane@example.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "example": "StrongPass123!"
+                  },
+                  "callbackURL": {
+                    "type": "string",
+                    "format": "uri",
+                    "nullable": true
+                  },
+                  "rememberMe": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authenticated. Store is browser-managed via Set-Cookie; subsequent frontend requests must use credentials: include."
+          },
+          "401": {
+            "description": "Invalid credentials."
+          },
+          "429": {
+            "description": "Rate limit exceeded."
+          }
+        }
+      }
+    },
+    "/api/v1/auth/sign-out": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Logout",
+        "description": "Revokes the current Better Auth session and clears session cookies. Call with credentials: \"include\".",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Signed out."
+          },
+          "401": {
+            "description": "Session not found or already expired."
+          }
+        }
+      }
+    },
+    "/api/v1/auth/get-session": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Get Better Auth session",
+        "description": "Native Better Auth session endpoint. Use credentials: \"include\" from the frontend. The project also exposes GET /api/v1/auth/session as a normalized wrapper.",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current session or null."
+          }
+        }
+      }
+    },
+    "/api/v1/auth/request-password-reset": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Request password reset",
+        "description": "Sends a Better Auth password reset email when SMTP is configured. Response should not be used for account enumeration.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "jane@example.com"
+                  },
+                  "redirectTo": {
+                    "type": "string",
+                    "format": "uri",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reset request accepted."
+          },
+          "429": {
+            "description": "Rate limit exceeded."
+          }
+        }
+      }
+    },
+    "/api/v1/auth/reset-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Reset password",
+        "description": "Completes password reset with the token received by email. Existing sessions are revoked by Better Auth configuration.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "newPassword"
+                ],
+                "properties": {
+                  "newPassword": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 12,
+                    "example": "NewStrongPass123!"
+                  },
+                  "token": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "Reset token. It may also be supplied as a query parameter by Better Auth."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password reset completed."
+          },
+          "400": {
+            "description": "Invalid or expired token."
+          }
+        }
+      }
+    }
+  }
+}
